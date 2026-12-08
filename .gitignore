@@ -1,0 +1,11 @@
+# Godot
+.godot/
+.import/
+build/
+android/
+*.tmp
+export_credentials.cfg
+
+# Llaves de firma: NUNCA subirlas a GitHub
+*.keystore
+*.jks
