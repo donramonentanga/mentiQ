@@ -57,7 +57,7 @@ static func btn(text: String, cb: Callable, kind := "normal", accent := Look.TEX
 	b.custom_minimum_size = Vector2(0, 64)
 	b.add_theme_font_size_override("font_size", size)
 	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # permite desplazar listas arrastrando sobre el botón
 	if kind == "accent":
 		b.add_theme_stylebox_override("normal", sb(accent))
 		b.add_theme_stylebox_override("hover", sb(accent.lightened(0.1)))
@@ -86,6 +86,15 @@ static func lbl(text: String, size := 26, color := Look.TEXT, weight := 600) -> 
 	return l
 
 
+## Hace que todo lo de dentro deje pasar el arrastre del dedo a la lista
+## (si no, en el celular la lista no se desplaza al tocar una tarjeta).
+static func pass_touch(node: Node) -> void:
+	for c in node.get_children():
+		if c is Control and not (c is ScrollContainer) and c.mouse_filter == Control.MOUSE_FILTER_STOP:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
+		pass_touch(c)
+
+
 ## Capa de interfaz a pantalla completa con el tema aplicado.
 static func layer(parent: Node) -> Control:
 	var cl := CanvasLayer.new()
@@ -102,13 +111,14 @@ static func layer(parent: Node) -> Control:
 static func safe_margins(c: MarginContainer, extra := 20) -> void:
 	var top := extra
 	var bottom := extra
+	# Solo en la app instalada: en el navegador la página ya respeta la muesca.
 	var safe := DisplayServer.get_display_safe_area()
 	var screen := DisplayServer.screen_get_size()
-	if screen.y > 0 and safe.size.y > 0:
+	if OS.get_name() in ["Android", "iOS"] and screen.y > 0 and safe.size.y > 0:
 		var vp := c.get_viewport().get_visible_rect().size
 		var k := vp.y / float(screen.y)
-		top += int(safe.position.y * k)
-		bottom += int((screen.y - safe.end.y) * k)
+		top += clampi(int(safe.position.y * k), 0, 120)
+		bottom += clampi(int((screen.y - safe.end.y) * k), 0, 120)
 	c.add_theme_constant_override("margin_left", extra)
 	c.add_theme_constant_override("margin_right", extra)
 	c.add_theme_constant_override("margin_top", top)

@@ -27,6 +27,7 @@ func _ready() -> void:
 	UI.safe_margins.call_deferred(m, 22)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 14
 	m.add_child(scroll)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -40,6 +41,7 @@ func _ready() -> void:
 	var foot := UI.lbl("Ing. Mauricio Araya  ·  mauricioarro@gmail.com", 18, Color(Look.SOFT, 0.7), 400)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(foot)
+	UI.pass_touch(scroll)
 
 
 func _header(col: VBoxContainer) -> void:

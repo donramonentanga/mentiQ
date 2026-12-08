@@ -29,6 +29,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 14
 	outer.add_child(scroll)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_history(col)
 	_reset_btn = UI.btn("Borrar todas las estadísticas", _reset, "ghost", Look.ERROR, 22)
 	col.add_child(_reset_btn)
+	UI.pass_touch(scroll)
 
 
 func on_back() -> void:
